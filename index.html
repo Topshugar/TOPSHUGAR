@@ -16,6 +16,7 @@
       --muted: #6b6b6b;
       --border: #f0d0e0;
       --success: #1a9e62;
+      --gold: #D4A017;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
@@ -86,6 +87,16 @@
     .mail-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f3f3f3; font-size: 14px; line-height: 1.6; }
     .code { display: inline-block; margin-top: 8px; font-size: 22px; font-weight: 900; letter-spacing: 4px; color: var(--primary); }
 
+    /* AURUM LEXICON - ADDED */
+    .aurum-box { background: #fff0f6; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 16px; text-align: center; }
+    .aurum-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .aurum-code { font-size: 28px; font-weight: 900; letter-spacing: 4px; color: var(--primary); margin: 8px 0; }
+    .aurum-hint { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .btn-aurum { display: block; width: 100%; background: var(--primary); color: #fff; padding: 13px 16px; margin-top: 12px; text-decoration: none; border-radius: 12px; font-weight: 700; font-size: 14px; }
+    .btn-copy-both { display: block; width: 100%; background: var(--text); color: #fff; padding: 13px 16px; margin-top: 10px; }
+    .btn-copy-code { display: block; width: 100%; background: #fff; color: var(--text); border: 1px solid var(--border); padding: 12px 16px; margin-top: 10px; }
+    .aurum-status { font-size: 12.5px; color: var(--success); margin-top: 8px; display: none; }
+
     .info { max-width: 680px; margin-top: 18px; font-size: 13.5px; line-height: 1.7; color: var(--muted); text-align: center; padding: 0 6px; }
     .info b { color: var(--text); }
     footer { margin-top: 22px; font-size: 12.5px; color: #999; text-align: center; }
@@ -140,6 +151,21 @@
 
     <button class="btn-new" onclick="generateAddress()">✨ Generate New Address</button>
 
+    <!-- AURUM LEXICON SIGNALS - ADDED -->
+    <div class="aurum-box">
+      <div class="aurum-title">🔥 Aurum Lexicon Signals — Your Access Code</div>
+      <div class="aurum-code" id="aurumCode">TOPSHUGAR</div>
+      <div class="aurum-hint">
+        1. Copy your email above<br>
+        2. Copy this Access Code<br>
+        3. Login at topshugar.site to see H4 signals
+      </div>
+      <button class="btn-copy-code" onclick="copyCode()">Copy Access Code</button>
+      <button class="btn-copy-both" onclick="copyBoth()">📋 Copy Email + Code Together</button>
+      <a class="btn-aurum" href="https://topshugar.site" target="_blank">GO TO AURUM SIGNALS →</a>
+      <div class="aurum-status" id="aurumStatus">✅ Email registered with Aurum Lexicon — you can login now</div>
+    </div>
+
     <div class="meta">
       <span><span class="dot"></span> Inbox Active</span>
       <span>Expires in: <span id="timer">10:00</span></span>
@@ -158,6 +184,11 @@
     2. Paste it wherever an email address is requested.<br>
     3. Wait for the code to appear in your inbox below.<br>
     4. Your inbox deletes itself after 10 minutes to protect your privacy.</p>
+    <p style="margin-top:10px;"><b>How to use Aurum Lexicon Signals:</b><br>
+    1. Generate your email above — it is auto-registered with Aurum.<br>
+    2. Copy Access Code: <b>TOPSHUGAR</b><br>
+    3. Go to <b>topshugar.site</b>, paste email + code, login.<br>
+    4. See EUR/USD, GBP/USD, USD/JPY, EUR/JPY, GBP/JPY, XAU/USD, XAG/USD, BTC/USD H4 signals.</p>
     <p style="margin-top:10px;">Please do not use a temporary address for banking, government services, or any account you need to recover later.</p>
   </div>
 
@@ -166,6 +197,8 @@
 <script>
   const DOMAIN = "topshugar.site";
   const AURUM_API = "https://aurumlexiconsignals.onrender.com";
+  const AURUM_SITE = "https://topshugar.site";
+  const ACCESS_CODE = "TOPSHUGAR";
   const ADJECTIVES = ["sweet", "cool", "golden", "happy", "velvet", "sunny", "royal", "cosy"];
   const NOUNS = ["sugar", "tiger", "star", "peach", "diamond", "cloud", "rose", "lion"];
   let secondsLeft = 600;
@@ -173,14 +206,25 @@
 
   // --- Register mail with Aurum Lexicon so it can login ---
   async function registerWithAurum(email) {
+    const status = document.getElementById("aurumStatus");
     try {
-      await fetch(`${AURUM_API}/api/register-generated-mail`, {
+      const res = await fetch(`${AURUM_API}/api/register-generated-mail`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.toLowerCase() })
       });
+      if (res.ok) {
+        status.style.display = "block";
+        status.textContent = "✅ Email registered with Aurum Lexicon — you can login now";
+      } else {
+        status.style.display = "block";
+        status.textContent = "⚠️ Aurum is waking up... try Generate again in 30s, or login anyway — @topshugar.site emails are accepted";
+      }
       console.log('Registered with Aurum:', email);
     } catch (e) {
+      // Render Free sleeps - don't block user, Aurum server.js also accepts any @topshugar.site email as fallback
+      status.style.display = "block";
+      status.textContent = "⚠️ Aurum is waking up... your @topshugar.site email will still work for login";
       console.log('Aurum register failed (will retry on login):', e.message);
     }
   }
@@ -222,6 +266,17 @@
     if (!text || text === "—") return alert("Please generate an address first.");
     navigator.clipboard.writeText(text);
     alert("Address copied: " + text);
+  }
+  function copyCode() {
+    navigator.clipboard.writeText(ACCESS_CODE);
+    alert("Access Code copied: " + ACCESS_CODE);
+  }
+  function copyBoth() {
+    const email = document.getElementById("emailAddress").textContent;
+    if (!email || email === "—") return alert("Please generate an address first.");
+    const text = `Email: ${email}\nAccess Code: ${ACCESS_CODE}\nLogin at: ${AURUM_SITE}`;
+    navigator.clipboard.writeText(text);
+    alert("Copied!\n\n" + text);
   }
   function resetTimer() {
     clearInterval(timerInterval);
